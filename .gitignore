@@ -1,0 +1,22 @@
+
+# Python
+venv/
+.venv/
+__pycache__/
+*.pyc
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# React
+node_modules/
+dist/
+
+# Database backups and exports
+*.sql
+
+# Logs
+*.log
+
