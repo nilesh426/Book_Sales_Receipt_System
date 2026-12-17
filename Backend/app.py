@@ -14,15 +14,31 @@ app = Flask(__name__)
 CORS(app)  # During development. Restrict origins to your deployed frontend later.
 
 
+
 def get_connection():
-    return mysql.connector.connect(
-        host=os.getenv("DB_HOST", "localhost"),
-        port=int(os.getenv("DB_PORT", "3306")),
-        user=os.getenv("DB_USER", "root"),
-        password=os.getenv("DB_PASSWORD", ""),
-        database=os.getenv("DB_NAME", "book_festival"),
-        autocommit=False,
-    )
+    connection_config = {
+        "host": os.getenv("DB_HOST", "localhost"),
+        "port": int(os.getenv("DB_PORT", "3306")),
+        "user": os.getenv("DB_USER", "root"),
+        "password": os.getenv("DB_PASSWORD", ""),
+        "database": os.getenv("DB_NAME", "book_festival"),
+        "autocommit": False,
+    }
+
+    # Enable secure TLS when a CA certificate is configured.
+    ssl_ca = os.getenv("DB_SSL_CA", "").strip()
+
+    if ssl_ca:
+        base_dir = os.path.dirname(os.path.abspath(__file__))
+        ca_path = os.path.join(base_dir, ssl_ca)
+
+        connection_config.update({
+            "ssl_ca": ca_path,
+            "ssl_verify_cert": True,
+            "ssl_verify_identity": True,
+        })
+
+    return mysql.connector.connect(**connection_config)
 
 
 def money(value):
